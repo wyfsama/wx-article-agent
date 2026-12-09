@@ -1,14 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "公众号封面获取",
-  "version": "1.0",
-  "description": "获取微信公众号文章封面图片",
-  "permissions": [
-    "activeTab",
-    "scripting",
-    "tabs",
-    "downloads"
-  ],
+  "name": "公众号文章 AI Agent",
+  "version": "2.0.0",
+  "description": "公众号文章助手 Agent：提取封面与正文，调用大模型生成摘要、要点、备选标题和标签。",
+  "permissions": ["activeTab", "scripting", "tabs", "downloads", "storage"],
+  "optional_host_permissions": ["https://*/*", "http://*/*"],
   "action": {
     "default_popup": "popup.html",
     "default_icon": {
@@ -17,13 +13,14 @@
       "128": "images/icon128.png"
     }
   },
-  "background": {
-    "service_worker": "background.js"
+  "icons": {
+    "16": "images/icon16.png",
+    "48": "images/icon48.png",
+    "128": "images/icon128.png"
   },
-  "content_scripts": [
-    {
-      "matches": ["*://*.weixin.qq.com/*"],
-      "js": ["content.js"]
-    }
-  ]
-} 
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "options_page": "options.html"
+}
