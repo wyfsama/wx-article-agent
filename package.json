@@ -1,0 +1,13 @@
+{
+  "name": "wx-article-agent",
+  "version": "2.0.0",
+  "private": true,
+  "description": "公众号文章 AI Agent 浏览器插件",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "linkedom": "^0.18.0"
+  }
+}
