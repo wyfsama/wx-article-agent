@@ -5,12 +5,19 @@
     <title>公众号文章 AI Agent 设置</title>
     <style>
       body { font: 14px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f6f7fb; color: #1f2328; margin: 0; }
-      main { max-width: 560px; margin: 40px auto; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px 28px; }
+      main { max-width: 600px; margin: 40px auto; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px 28px; }
       h1 { font-size: 18px; margin: 0 0 4px; }
       p.hint { color: #6b7280; margin: 0 0 18px; }
       label { display: block; font-weight: 600; margin: 14px 0 4px; }
-      input { width: 100%; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; box-sizing: border-box; }
-      small { color: #6b7280; }
+      input, select { width: 100%; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; box-sizing: border-box; background: #fff; }
+      small { color: #6b7280; display: block; }
+      .guide { margin-top: 18px; padding: 12px 14px; background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 8px; }
+      .guide h2 { font-size: 14px; margin: 0 0 6px; }
+      .guide .fmt p { margin: 6px 0; color: #1f2328; font-size: 13px; }
+      .guide p { margin: 8px 0 0; color: #6b7280; font-size: 13px; }
+      code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; background: #eef2ff; padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
+      #preview { margin-top: 12px; font-size: 13px; color: #374151; }
+      #preview code { white-space: nowrap; }
       .row { display: flex; gap: 8px; margin-top: 20px; }
       button { padding: 8px 16px; border-radius: 8px; border: 1px solid #d1d5db; background: #fff; cursor: pointer; }
       button.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
@@ -21,18 +28,41 @@
   <body>
     <main>
       <h1>大模型设置</h1>
-      <p class="hint">支持所有兼容 OpenAI Chat Completions 接口的服务。API Key 只保存在本机浏览器的扩展存储中，不会上传到其他地方。</p>
+      <p class="hint">同时支持 OpenAI Chat Completions 和 Anthropic Messages 两种接口。API Key 只保存在本机浏览器的扩展存储中，不会上传到其他地方。</p>
+
+      <label for="apiProtocol">接口协议</label>
+      <select id="apiProtocol">
+        <option value="auto">自动识别（推荐）</option>
+        <option value="openai">OpenAI 兼容（Chat Completions）</option>
+        <option value="anthropic">Anthropic（Messages）</option>
+      </select>
+      <small>自动识别：地址的路径里含 <code>/anthropic</code>，或域名是 <code>api.anthropic.com</code>，按 Anthropic 发送；其他地址按 OpenAI 兼容发送。识别不对时可以在这里手动指定。</small>
 
       <label for="baseUrl">接口地址（Base URL）</label>
       <input id="baseUrl" placeholder="https://api.openai.com/v1" />
-      <small>填写到 /v1 为止，程序会自动拼接 /chat/completions。</small>
+      <small>只填服务商给的 Base URL，不要自己加 <code>/chat/completions</code> 或 <code>/v1/messages</code>，程序会按协议自动拼接。</small>
 
       <label for="apiKey">API Key</label>
       <input id="apiKey" type="password" placeholder="sk-..." autocomplete="off" />
 
       <label for="model">模型名称</label>
       <input id="model" placeholder="gpt-4o-mini" />
-      <small>需要选择支持工具调用（function calling / tools）的模型。</small>
+      <small>建议选择支持工具调用（function calling / tools）的模型。不支持时插件会自动改用直接输出 JSON 的方式。</small>
+
+      <p id="preview"></p>
+
+      <div class="guide">
+        <h2>两种接口怎么填（以 DeepSeek 为例）</h2>
+        <div class="fmt">
+          <p><b>OpenAI 兼容（Chat Completions）</b><br />
+            接口地址填 <code>https://api.deepseek.com</code>，模型名称填 <code>deepseek-flash</code><br />
+            实际请求：<code>https://api.deepseek.com/chat/completions</code></p>
+          <p><b>Anthropic（Messages）</b><br />
+            接口地址填 <code>https://api.deepseek.com/anthropic</code>，模型名称填 <code>deepseek-flash</code><br />
+            实际请求：<code>https://api.deepseek.com/anthropic/v1/messages</code></p>
+        </div>
+        <p>使用 Anthropic 官方服务时，接口地址填 <code>https://api.anthropic.com</code>。其他中转站请按它文档里给的 Base URL 填写，并在上面选择对应的接口协议。</p>
+      </div>
 
       <div class="row">
         <button id="save" class="primary">保存</button>

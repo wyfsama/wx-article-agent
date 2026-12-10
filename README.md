@@ -11,7 +11,7 @@
 - **结构化输出**：摘要、3 到 5 条核心要点、3 个备选标题、标签、目标读者，每一项都可以一键复制，也可以把整份结果复制成 Markdown
 - **执行轨迹**：弹窗里实时显示 Agent 每一步调用了哪个工具、结果如何
 - **封面下载**：保留原有的封面预览和下载
-- **模型可替换**：任何兼容 OpenAI Chat Completions 接口的服务都可以接入
+- **模型可替换**：同时支持 OpenAI Chat Completions 和 Anthropic Messages 两种接口，可按地址自动识别，也可以在设置页手动指定
 
 ## 架构
 
@@ -22,11 +22,11 @@ flowchart LR
     B --> A[lib/agent-core.js<br/>Agent 循环]
     A -- 工具: extract_article --> C[lib/extract.js<br/>注入页面提取文章]
     C -- 标题 / 作者 / 封面 / 正文 --> A
-    A -- 对话 + 工具定义 --> L[lib/llm.js<br/>OpenAI 兼容接口]
+    A -- 对话 + 工具定义 --> L[lib/llm.js<br/>OpenAI / Anthropic 接口]
     L -- tool_calls --> A
     A -- 工具: submit_analysis --> R[结构化结果]
     R --> P
-    S[(chrome.storage.local<br/>接口地址 / API Key / 模型)] --> B
+    S[(chrome.storage.local<br/>接口地址 / API Key / 模型 / 接口协议)] --> B
 ```
 
 ## Agent 是怎么工作的
@@ -51,7 +51,7 @@ flowchart LR
 
 - Chrome Extension Manifest V3（Service Worker、`chrome.scripting`、可选主机权限）
 - 原生 JavaScript（ES Modules），无前端框架、无打包步骤
-- 大模型工具调用：OpenAI 兼容的 Chat Completions 接口
+- 大模型工具调用：OpenAI 兼容的 Chat Completions 接口、Anthropic Messages 接口
 - 测试：Node.js 内置测试运行器 + linkedom（在 Node 中模拟页面 DOM）
 - CI：GitHub Actions
 
@@ -61,23 +61,40 @@ flowchart LR
 ├── manifest.json          # 插件清单
 ├── background.js          # 后台 Service Worker，接收弹窗消息并运行 Agent
 ├── popup.html/css/js      # 弹窗界面：文章信息、执行轨迹、分析结果
-├── options.html/js        # 设置页：接口地址、API Key、模型名称
+├── options.html/js        # 设置页：接口协议、接口地址、API Key、模型名称
 ├── LICENSE              # MIT
 ├── lib/
 │   ├── markdown.js        # 把分析结果整理成 Markdown
 │   ├── extract.js         # 工具：从页面提取文章
 │   ├── agent-core.js      # Agent 循环、工具定义、结果整理（与浏览器无关）
 │   ├── llm.js             # 大模型接口调用与错误处理
+│   ├── protocol.js        # 接口协议识别、地址拼接、OpenAI / Anthropic 格式转换
 │   └── settings.js        # 设置读写
 ├── test/                  # 单元测试
 ```
+
+## 接口协议与填写方法
+
+插件同时兼容两种接口，Agent 内部统一使用 OpenAI 形状的对话和工具调用，只在请求发出前和收到响应后做格式转换，所以 `extract_article`、`submit_analysis` 两个工具在两种接口下都能用。
+
+| 接口格式 | 接口地址（以 DeepSeek 为例） | 模型名称 | 实际请求 |
+| --- | --- | --- | --- |
+| OpenAI 兼容（Chat Completions） | `https://api.deepseek.com` | `deepseek-flash` | `https://api.deepseek.com/chat/completions` |
+| Anthropic（Messages） | `https://api.deepseek.com/anthropic` | `deepseek-flash` | `https://api.deepseek.com/anthropic/v1/messages` |
+
+接口协议的判定：
+
+- **自动识别**（默认）：地址路径里有一段是 `anthropic`，或域名是 `api.anthropic.com`，或地址以 `/v1/messages` 结尾时，按 Anthropic 发送；其他地址按 OpenAI 兼容发送
+- **OpenAI 兼容 / Anthropic**：在设置页手动指定后，以手动选择为准
+
+Anthropic 请求会带上 `x-api-key`、`anthropic-version` 和 `Authorization: Bearer` 请求头，并设置 `max_tokens`。设置页会实时显示当前识别到的协议和实际请求地址。
 
 ## 安装与使用
 
 1. 下载或克隆本仓库
 2. 打开 `chrome://extensions/`，开启右上角的"开发者模式"
 3. 点击"加载已解压的扩展程序"，选择本项目文件夹
-4. 点击插件右上角的 ⚙ 进入设置页，填写接口地址、API Key 和模型名称并保存（保存时浏览器会询问是否允许访问该接口域名）
+4. 点击插件右上角的 ⚙ 进入设置页，选择接口协议，填写接口地址、API Key 和模型名称并保存（保存时浏览器会询问是否允许访问该接口域名）
 5. 打开一篇公众号文章，点击插件图标，再点击"运行 Agent 分析"
 
 运行测试：
