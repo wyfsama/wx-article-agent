@@ -8,7 +8,7 @@
 
 - **文章提取**：读取标题、作者、封面图、正文，并统计字数
 - **Agent 分析**：基于大模型的工具调用（function calling），自动决定先读文章、再提交分析结果
-- **结构化输出**：摘要、3 到 5 条核心要点、3 个备选标题、标签、目标读者，每一项都可以一键复制
+- **结构化输出**：摘要、3 到 5 条核心要点、3 个备选标题、标签、目标读者，每一项都可以一键复制，也可以把整份结果复制成 Markdown
 - **执行轨迹**：弹窗里实时显示 Agent 每一步调用了哪个工具、结果如何
 - **封面下载**：保留原有的封面预览和下载
 - **模型可替换**：任何兼容 OpenAI Chat Completions 接口的服务都可以接入
@@ -62,13 +62,14 @@ flowchart LR
 ├── background.js          # 后台 Service Worker，接收弹窗消息并运行 Agent
 ├── popup.html/css/js      # 弹窗界面：文章信息、执行轨迹、分析结果
 ├── options.html/js        # 设置页：接口地址、API Key、模型名称
+├── LICENSE              # MIT
 ├── lib/
+│   ├── markdown.js        # 把分析结果整理成 Markdown
 │   ├── extract.js         # 工具：从页面提取文章
 │   ├── agent-core.js      # Agent 循环、工具定义、结果整理（与浏览器无关）
 │   ├── llm.js             # 大模型接口调用与错误处理
 │   └── settings.js        # 设置读写
 ├── test/                  # 单元测试
-└── .github/workflows/     # CI
 ```
 
 ## 安装与使用
