@@ -1,4 +1,5 @@
 import { formatAnalysisMarkdown } from "./lib/markdown.js";
+import { coverDownloadFilename } from "./lib/cover.js";
 const $ = (id) => document.getElementById(id);
 
 const state = { tabId: null, article: null, analysis: null };
@@ -136,8 +137,7 @@ $("runAgent").addEventListener("click", async () => {
 $("downloadCover").addEventListener("click", () => {
   const url = state.article?.cover;
   if (!url) return;
-  const safeTitle = (state.article.title || "cover").replace(/[\\/:*?"<>|]/g, "_").slice(0, 60);
-  chrome.downloads.download({ url, filename: `${safeTitle}.jpg`, saveAs: true }, () => {
+  chrome.downloads.download({ url, filename: coverDownloadFilename(state.article.title, url), saveAs: true }, () => {
     if (chrome.runtime.lastError) setStatus("下载失败：" + chrome.runtime.lastError.message, true);
   });
 });
