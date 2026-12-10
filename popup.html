@@ -2,59 +2,70 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <title>封面图片获取器</title>
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/antd/4.16.13/antd.min.css"
-    />
-    <style>
-      body {
-        width: 300px;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-      }
-      img {
-        max-width: 100%;
-      }
-      .download-btn {
-        /* max-width: 100%; */
-        width: 100% !important;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 4px;
-        border: none;
-        /* margin: 10px auto; */
-        padding: 8px 16px;
-        background-color: white;
-        /* border: 1px solid #e5e5e5; */
-        /* border-radius: 4px; */
-        cursor: pointer;
-        transition: background-color 0.2s ease;
-        width: fit-content;
-      }
-      .download-btn:hover {
-        background-color: #f5f5f5;
-      }
-      .download-btn img {
-        width: 16px;
-        height: 16px;
-      }
-      .download-btn span {
-        font-size: 14px;
-        color: #333;
-      }
-    </style>
+    <title>公众号文章 AI Agent</title>
+    <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
-    <!-- <h1>封面图片</h1> -->
-    <img id="coverImage" src="" alt="封面图片" />
-    <div id="downloadButton" class="download-btn">
-      <img src="./images/download.png" alt="下载" />
-      <span>下载封面</span>
-    </button>
-    <script src="popup.js"></script>
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo">AI</span>
+        <div>
+          <h1>公众号文章 AI Agent</h1>
+          <p class="subtitle">提取文章 · 总结要点 · 生成标题与标签</p>
+        </div>
+      </div>
+      <button id="openOptions" class="icon-btn" title="设置">⚙</button>
+    </header>
+
+    <section class="card article" id="articleCard">
+      <img id="coverImage" class="cover" alt="封面图片" hidden />
+      <div class="article-meta">
+        <h2 id="articleTitle" class="title">正在读取当前页面…</h2>
+        <p id="articleInfo" class="muted"></p>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button id="runAgent" class="btn primary" disabled>运行 Agent 分析</button>
+      <button id="downloadCover" class="btn" disabled>下载封面</button>
+    </div>
+
+    <section class="card" id="traceCard" hidden>
+      <h3 class="section-title">Agent 执行轨迹</h3>
+      <ol id="traceList" class="trace"></ol>
+    </section>
+
+    <section class="card" id="resultCard" hidden>
+      <div class="section-head">
+        <h3 class="section-title">分析结果</h3>
+        <button id="copyMarkdown" class="copy" type="button">复制 Markdown</button>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><span>摘要</span><button class="copy" data-copy="summary">复制</button></div>
+        <p id="summary" class="text"></p>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><span>核心要点</span><button class="copy" data-copy="keyPoints">复制</button></div>
+        <ul id="keyPoints" class="list"></ul>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><span>备选标题</span><button class="copy" data-copy="suggestedTitles">复制</button></div>
+        <ul id="suggestedTitles" class="list"></ul>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><span>标签</span><button class="copy" data-copy="tags">复制</button></div>
+        <div id="tags" class="tags"></div>
+      </div>
+
+      <p id="audience" class="muted"></p>
+    </section>
+
+    <p id="status" class="status" role="status"></p>
+
+    <script type="module" src="popup.js"></script>
   </body>
 </html>
