@@ -1,3 +1,4 @@
+import { formatAnalysisMarkdown } from "./lib/markdown.js";
 const $ = (id) => document.getElementById(id);
 
 const state = { tabId: null, article: null, analysis: null };
@@ -142,6 +143,15 @@ $("downloadCover").addEventListener("click", () => {
 });
 
 $("openOptions").addEventListener("click", () => chrome.runtime.openOptionsPage());
+
+$("copyMarkdown").addEventListener("click", async () => {
+  if (!state.analysis) return;
+  await navigator.clipboard.writeText(formatAnalysisMarkdown(state.article || {}, state.analysis));
+  const btn = $("copyMarkdown");
+  const old = btn.textContent;
+  btn.textContent = "已复制";
+  setTimeout(() => (btn.textContent = old), 1200);
+});
 
 document.querySelectorAll(".copy").forEach((btn) => {
   btn.addEventListener("click", async () => {
