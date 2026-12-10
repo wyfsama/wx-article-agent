@@ -65,6 +65,7 @@ flowchart LR
 ├── LICENSE              # MIT
 ├── lib/
 │   ├── markdown.js        # 把分析结果整理成 Markdown
+│   ├── cover.js           # 根据封面地址推断下载文件的扩展名
 │   ├── extract.js         # 工具：从页面提取文章
 │   ├── agent-core.js      # Agent 循环、工具定义、结果整理（与浏览器无关）
 │   ├── llm.js             # 大模型接口调用与错误处理
